@@ -1,6 +1,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <limine.h>
+#include "serial.h"
+#include "log.h"
 
 extern volatile uint64_t limine_base_revision[];
 
@@ -18,5 +20,7 @@ void kmain(void) {
         hcf();
     }
     /* M0.3 在这里初始化 COM1 并打印 "BOOT C" */
+    init_serial();
+    pr_info("BOOT C");
     hcf();
 }

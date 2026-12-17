@@ -1,4 +1,5 @@
 CC      := clang
+HOSTCC  ?= cc
 LD      := ld.lld
 READELF := llvm-readelf
 
@@ -20,12 +21,21 @@ LDFLAGS := -m elf_x86_64 -nostdlib -static \
            -z max-page-size=0x1000 -z noexecstack --gc-sections \
            -T $(LINKER)
 
+ISO       := $(BUILD_DIR)/kernel.iso
+ISO_ROOT  := $(BUILD_DIR)/iso_root
+LIMINE_DIR  := third_party/limine
+LIMINE_TOOL := $(LIMINE_DIR)/limine-host
+LIMINE_CONF := arch/x86_64/boot/limine.conf
+QEMU        := qemu-system-x86_64
+
 SRCS := arch/x86_64/boot/limine_requests.c \
-        kernel/kmain.c
+        drivers/serial/serial.c \
+        kernel/kmain.c  
+        
 
 OBJS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(SRCS))
 
-.PHONY: all clean check-elf compdb
+.PHONY: all clean check-elf compdb iso run
 
 
 
@@ -47,3 +57,37 @@ clean:
 
 compdb: clean
 		bear -- make all
+
+# 使用宿主机编译器构建 Limine 安装工具
+$(LIMINE_TOOL): $(LIMINE_DIR)/limine.c $(LIMINE_DIR)/limine-bios-hdd.h
+	@mkdir -p $(@D)
+	$(HOSTCC) -O2 -std=c99 -D_FILE_OFFSET_BITS=64 $< -o $@
+
+iso: $(ISO)
+
+$(ISO): $(KERNEL) $(LIMINE_CONF) $(LIMINE_TOOL)
+	rm -rf $(ISO_ROOT)
+	mkdir -p $(ISO_ROOT)/boot/limine $(ISO_ROOT)/EFI/BOOT
+	cp -v $(KERNEL) $(ISO_ROOT)/boot/kernel.elf
+	cp -v $(LIMINE_CONF) \
+		$(LIMINE_DIR)/limine-bios.sys \
+		$(LIMINE_DIR)/limine-bios-cd.bin \
+		$(LIMINE_DIR)/limine-uefi-cd.bin \
+		$(ISO_ROOT)/boot/limine/
+	cp -v $(LIMINE_DIR)/BOOTX64.EFI $(ISO_ROOT)/EFI/BOOT/
+	cp -v $(LIMINE_DIR)/BOOTIA32.EFI $(ISO_ROOT)/EFI/BOOT/
+	xorriso -as mkisofs -R -r -J \
+		-b boot/limine/limine-bios-cd.bin \
+		-no-emul-boot -boot-load-size 4 -boot-info-table -hfsplus \
+		-apm-block-size 2048 \
+		--efi-boot boot/limine/limine-uefi-cd.bin \
+		-efi-boot-part --efi-boot-image --protective-msdos-label \
+		$(ISO_ROOT) -o $(ISO)
+	$(LIMINE_TOOL) bios-install $(ISO)
+
+run: $(ISO)
+	$(QEMU) -machine q35 -smp 1 -m 256M \
+		-cdrom $(ISO) \
+		-serial stdio \
+		-display none \
+		-no-reboot
