@@ -20,4 +20,6 @@ Copyright (c) 2003-2023 Fabrice Bellard and the QEMU Project developers
 GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
 ===== Rust =====
 rustc 1.100.1 (20ddd0171 2026-11-25)
-cargo 1.100.1 (3acc79c0c 2026-11-05)# C-Rust-kernel
+cargo 1.100.1 (3acc79c0c 2026-11-05)# 
+
+C-Rust-kernel
