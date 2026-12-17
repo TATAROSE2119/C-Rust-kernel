@@ -1,0 +1,20 @@
+# Kernel images, object files and the ISO staging tree
+/build/
+/third_party/limine/limine-host
+
+# Cargo outputs, including standalone crates
+target/
+
+# Compilation database and local indexes
+/compile_commands.json
+/.cache/
+/.norn/config.json
+
+# Local debug output and editor leftovers
+/serial.log
+/qemu.log
+/gdb.txt
+*.swp
+*.swo
+*~
+.DS_Store
