@@ -1,0 +1,18 @@
+{
+    "norn.conditions.updateCppProperties": true,
+    "commentTranslate.source": "Copilot",
+    "C_Cpp.formatting": "clangFormat",
+    "C_Cpp.clang_format_style": "file",
+    "[c][cpp]": {
+        "editor.defaultFormatter": "ms-vscode.cpptools",
+        "editor.detectIndentation": false,
+        "editor.insertSpaces": true,
+        "editor.tabSize": 4
+    },
+    "[rust]": {
+        "editor.defaultFormatter": "rust-lang.rust-analyzer",
+        "editor.detectIndentation": false,
+        "editor.insertSpaces": true,
+        "editor.tabSize": 4
+    }
+}

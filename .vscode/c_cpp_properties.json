@@ -1,0 +1,15 @@
+{
+"configurations": [
+    {
+        "name": "Norn",
+        "includePath": [
+            "${workspaceFolder}/**"
+        ],
+        "defines": [
+            "__GNUC__=4",
+            "__clang__=1"
+        ]
+    }
+],
+  "version": 4
+}
