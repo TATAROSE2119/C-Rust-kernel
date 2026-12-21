@@ -7,6 +7,9 @@ BUILD_DIR := build
 KERNEL    := $(BUILD_DIR)/kernel.elf
 LINKER    := arch/x86_64/linker.ld
 
+RUST_TARGET	:= x86_64-unknown-none
+RUST_LIB	:= $(BUILD_DIR)/rust/$(RUST_TARGET)/release/libkernel_rust.a
+
 CFLAGS := -target x86_64-unknown-none-elf \
           -ffreestanding -fno-stack-protector -fno-stack-check -fno-PIC \
           -fno-lto -ffunction-sections -fdata-sections \
@@ -36,14 +39,21 @@ SRCS := arch/x86_64/boot/limine_requests.c \
 OBJS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(SRCS))
 
 .PHONY: all clean check-elf compdb iso run
-
-
+.PHONY: FORCE
 
 all: $(KERNEL)
 
-$(KERNEL): $(OBJS) $(LINKER)
+FORCE:
+
+$(RUST_LIB): FORCE
+	cargo build --manifest-path rust/Cargo.toml	\
+		--target $(RUST_TARGET)	\
+		--target-dir $(BUILD_DIR)/rust	\
+		--release
+
+$(KERNEL): $(OBJS) $(LINKER) $(RUST_LIB)
 	@mkdir -p $(dir $@)
-	$(LD) $(LDFLAGS) $(OBJS) -o $@
+	$(LD) $(LDFLAGS) $(OBJS) $(RUST_LIB) -o $@
 
 $(BUILD_DIR)/%.o: %.c
 	@mkdir -p $(dir $@)
