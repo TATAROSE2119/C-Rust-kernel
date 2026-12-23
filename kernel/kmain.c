@@ -3,9 +3,9 @@
 #include <limine.h>
 #include "serial.h"
 #include "log.h"
+#include <kernel/ffi.h>
 
 extern volatile uint64_t limine_base_revision[];
-extern uint64_t rust_probe(uint64_t x);
 
 static void hcf(void) {
     while (1) {
@@ -24,13 +24,19 @@ void kmain(void) {
     init_serial();
     pr_info("BOOT C");
 
-    if (rust_probe(41)==42) {
-        pr_info("RUST PROBE OK");
-    }else {
-    pr_err("RUST PROBE FAIL");
+    const struct boot_info info = {
+        .magic = BOOT_INFO_MAGIC,
+        .version = BOOT_INFO_VERSION,
+        .flag = 0,
+        .abi_major = 0,
+        .abi_minor = 5,
+    };
+
+    if (rust_main(&info) == 0) {
+        pr_info("FFI OK");
+    } else {
+        pr_err("FFI FAILED");
     }
-
-
 
     hcf();
 }

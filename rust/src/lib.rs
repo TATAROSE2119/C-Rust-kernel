@@ -1,6 +1,9 @@
 #![no_std]
 
+pub mod ffi;
+
 use core::panic::PanicInfo;
+use ffi::{BOOT_INFO_MAGIC, BOOT_INFO_VERSION, boot_info};
 
 // M0.6 再接入串口日志和内核停机处理。
 #[panic_handler]
@@ -10,7 +13,24 @@ fn panic(_info: &PanicInfo<'_>) -> ! {
     }
 }
 
+/// 检查 C 入口传入的启动信息，成功后通过 C 串口驱动输出启动标记。
+///
+/// # Safety
+/// 非空的 `info` 必须指向对齐且已初始化的 `boot_info`。
+/// 调用期间，调用方必须保证该对象可读且不会被修改或释放。
+// SAFETY: 内核仅在此处定义 rust_main，C 调用约定和签名与 kernel/ffi.h 一致。
 #[unsafe(no_mangle)]
-pub extern "C" fn rust_probe(x:u64) -> u64 {
-    x.wrapping_add(1)
+pub unsafe extern "C" fn rust_main(info: *const boot_info) -> i32 {
+    if info.is_null() {
+        return -1;
+    }
+
+    // SAFETY: 已排除空指针，调用方保证这里可以只读借用原对象。
+    let info = unsafe { &*info };
+    if info.magic != BOOT_INFO_MAGIC || info.version != BOOT_INFO_VERSION {
+        return -2;
+    }
+
+    ffi::puts(c"[INFO] BOOT RUST\n");
+    0
 }
