@@ -1,21 +1,22 @@
 {
-    "norn.conditions.updateCppProperties": true,
-    "commentTranslate.source": "Copilot",
+    "rust-analyzer.linkedProjects": ["rust/Cargo.toml"],
+    "rust-analyzer.cargo.target": "x86_64-unknown-none",
+    "rust-analyzer.cargo.allTargets": false,
+
     "C_Cpp.formatting": "clangFormat",
     "C_Cpp.clang_format_style": "file",
+
     "[c][cpp]": {
         "editor.defaultFormatter": "ms-vscode.cpptools",
         "editor.detectIndentation": false,
         "editor.insertSpaces": true,
         "editor.tabSize": 4
     },
+
     "[rust]": {
         "editor.defaultFormatter": "rust-lang.rust-analyzer",
         "editor.detectIndentation": false,
         "editor.insertSpaces": true,
         "editor.tabSize": 4
-    },
-    "[cpp]": {
-        "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
     }
 }
