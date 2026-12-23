@@ -1,3 +1,4 @@
+#include "kernel/ffi.h"
 #include <io.h>
 #include <serial.h>
 
@@ -47,5 +48,14 @@ void kputs(const char *s) {
             write_serial('\r');
         }
         write_serial(*s++);
+    }
+}
+
+void kputs_len(const char *s, size_t len) {
+    for (size_t i = 0; i < len; i++) {
+        if (s[i] == '\n') {
+            write_serial('\r');
+        }
+        write_serial(s[i]);
     }
 }

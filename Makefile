@@ -4,6 +4,17 @@ LD      := ld.lld
 READELF := llvm-readelf
 
 BUILD_DIR := build
+# make run PANIC_TEST=rust 或 PANIC_TEST=c，测试镜像使用独立的构建目录。
+ifeq ($(PANIC_TEST),rust)
+override BUILD_DIR := $(BUILD_DIR)/panic-rust
+RUST_TEST_FLAGS := --features test-panic
+else ifeq ($(PANIC_TEST),c)
+override BUILD_DIR := $(BUILD_DIR)/panic-c
+$(BUILD_DIR)/kernel/kmain.o: CFLAGS += -DTEST_C_PANIC
+else ifneq ($(PANIC_TEST),)
+$(error PANIC_TEST must be rust or c)
+endif
+
 KERNEL    := $(BUILD_DIR)/kernel.elf
 LINKER    := arch/x86_64/linker.ld
 
@@ -13,6 +24,7 @@ RUST_LIB	:= $(BUILD_DIR)/rust/$(RUST_TARGET)/release/libkernel_rust.a
 CFLAGS := -target x86_64-unknown-none-elf \
           -ffreestanding -fno-stack-protector -fno-stack-check -fno-PIC \
           -fno-lto -ffunction-sections -fdata-sections \
+          -fno-omit-frame-pointer \
           -m64 -march=x86-64 -mabi=sysv \
           -mno-80387 -mno-mmx -mno-sse -mno-sse2 -mno-red-zone \
           -mcmodel=kernel -g -O2 -Wall -Wextra \
@@ -33,8 +45,8 @@ QEMU        := qemu-system-x86_64
 
 SRCS := arch/x86_64/boot/limine_requests.c \
         drivers/serial/serial.c \
-        kernel/kmain.c  
-        
+        kernel/kmain.c \
+        kernel/panic.c
 
 OBJS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(SRCS))
 
@@ -49,7 +61,7 @@ $(RUST_LIB): FORCE
 	cargo build --manifest-path rust/Cargo.toml	\
 		--target $(RUST_TARGET)	\
 		--target-dir $(BUILD_DIR)/rust	\
-		--release
+		--release $(RUST_TEST_FLAGS)
 
 $(KERNEL): $(OBJS) $(LINKER) $(RUST_LIB)
 	@mkdir -p $(dir $@)

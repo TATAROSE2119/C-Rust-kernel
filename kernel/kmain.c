@@ -3,6 +3,7 @@
 #include <limine.h>
 #include "serial.h"
 #include "log.h"
+#include "panic.h"
 #include <kernel/ffi.h>
 
 extern volatile uint64_t limine_base_revision[];
@@ -20,8 +21,10 @@ void kmain(void) {
     if (!LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision)) {
         hcf();
     }
-    /* M0.3 在这里初始化 COM1 并打印 "BOOT C" */
-    init_serial();
+    panic_set_stack_top(__builtin_frame_address(0));
+    if (init_serial() != 0) {
+        hcf();
+    }
     pr_info("BOOT C");
 
     const struct boot_info info = {
@@ -34,6 +37,9 @@ void kmain(void) {
 
     if (rust_main(&info) == 0) {
         pr_info("FFI OK");
+#ifdef TEST_C_PANIC
+        kpanic("M0.6 test panic from C");
+#endif
     } else {
         pr_err("FFI FAILED");
     }

@@ -6,9 +6,12 @@ edition = "2024"
 [lib]
 crate-type = ["staticlib"]
 
+[features]
+test-panic = []
+
 [profile.dev]
 panic = "abort"
 
 [profile.release]
 panic = "abort"
-debug = 2
+debug = true
