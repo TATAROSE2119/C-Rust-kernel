@@ -21,7 +21,9 @@ LINKER    := arch/x86_64/linker.ld
 RUST_TARGET	:= x86_64-unknown-none
 RUST_LIB	:= $(BUILD_DIR)/rust/$(RUST_TARGET)/release/libkernel_rust.a
 
-CFLAGS := -target x86_64-unknown-none-elf \
+TARGET := x86_64-unknown-none-elf
+ASFLAGS := -target $(TARGET) -g
+CFLAGS := -target $(TARGET) \
           -ffreestanding -fno-stack-protector -fno-stack-check -fno-PIC \
           -fno-lto -ffunction-sections -fdata-sections \
           -fno-omit-frame-pointer \
@@ -42,16 +44,21 @@ LIMINE_DIR  := third_party/limine
 LIMINE_TOOL := $(LIMINE_DIR)/limine-host
 LIMINE_CONF := arch/x86_64/boot/limine.conf
 QEMU        := qemu-system-x86_64
+QEMU_FLAGS	:= 	-machine q35 -m 256M -cdrom $(ISO)	\
+				-serial stdio -display none -no-reboot -no-shutdown
 
 SRCS := arch/x86_64/boot/limine_requests.c \
         drivers/serial/serial.c \
         kernel/kmain.c \
-        kernel/panic.c
+        kernel/panic.c \
+        arch/x86_64/gdt.c
+ASM_SRCS := arch/x86_64/gdt_flush.S
 
-OBJS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(SRCS))
+OBJS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(SRCS)) \
+        $(patsubst %.S,$(BUILD_DIR)/%.o,$(ASM_SRCS))
 
-.PHONY: all clean check-elf compdb iso run
-.PHONY: FORCE
+.PHONY: all clean check-elf compdb iso run debug
+.PHONY: FORCE test
 
 all: $(KERNEL)
 
@@ -70,6 +77,10 @@ $(KERNEL): $(OBJS) $(LINKER) $(RUST_LIB)
 $(BUILD_DIR)/%.o: %.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/%.o: %.S
+	@mkdir -p $(dir $@)
+	$(CC) $(ASFLAGS) -c $< -o $@
 
 check-elf: $(KERNEL)
 	$(READELF) -l $(KERNEL)
@@ -108,8 +119,12 @@ $(ISO): $(KERNEL) $(LIMINE_CONF) $(LIMINE_TOOL)
 	$(LIMINE_TOOL) bios-install $(ISO)
 
 run: $(ISO)
-	$(QEMU) -machine q35 -smp 1 -m 256M \
-		-cdrom $(ISO) \
-		-serial stdio \
-		-display none \
-		-no-reboot
+	$(QEMU) $(QEMU_FLAGS)
+
+debug: $(ISO)
+	$(QEMU) $(QEMU_FLAGS) -s -S
+
+test:
+		$(MAKE) clean
+		$(MAKE) $(ISO)
+		python3 scripts/test_$(STAGE).py "$(QEMU)" "$(ISO)"

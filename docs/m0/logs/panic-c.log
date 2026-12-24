@@ -1,0 +1,15 @@
+[INFO] BOOT C
+[INFO] BOOT RUST
+[INFO] FFI OK
+
+=== KERNEL PANIC [C] ===
+ Location: kernel/kmain.c:41
+Reason:  M0.6 test panic from C
+Backtrace (return address - 1):
+ #0 0xffffffff8000164e
+ #1 0xffffffff8000122d
+System halted.
+
+llvm-addr2line -Cfpe build/panic-c/kernel.elf 0xffffffff8000164e 0xffffffff8000122d
+kpanic_c at kernel/panic.c:116
+kmain at kernel/kmain.c:41

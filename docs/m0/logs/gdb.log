@@ -1,0 +1,27 @@
+0x000000000000fff0 in ?? ()
+Hardware assisted breakpoint 1 at 0xffffffff800010c0: file kernel/kmain.c, line 19.
+
+Breakpoint 1, kmain () at kernel/kmain.c:19
+19	void kmain(void) {
+Hardware assisted breakpoint 2 at 0xffffffff800011b0: file src/lib.rs, line 15.
+
+Breakpoint 2, kernel_rust::rust_main (info=info@entry=0xffff80000ff8efd8) at src/lib.rs:15
+15	pub unsafe extern "C" fn rust_main(info: *const boot_info) -> i32 {
+Warning: the current language does not match this frame.
+0xffff80000ff8efd8:	0x30	0x53	0x4f	0x54	0x53	0x55	0x52	0x43
+0xffff80000ff8efe0:	0x01	0x00	0x00	0x00	0x00	0x00	0x00	0x05
+Hardware assisted breakpoint 3 at 0xffffffff80001153: file kernel/kmain.c, line 38.
+Hardware assisted breakpoint 4 at 0xffffffff80001060: file drivers/serial/serial.c, line 45.
+
+Temporary breakpoint 4, kputs (s=0xffffffff8000201e "[INFO] BOOT RUST\n") at drivers/serial/serial.c:45
+45	void kputs(const char *s) {
+0xffffffff8000201e:	"[INFO] BOOT RUST\n"
+#0  kputs (s=0xffffffff8000201e "[INFO] BOOT RUST\n") at drivers/serial/serial.c:45
+#1  0xffffffff80001206 in kernel_rust::ffi::puts (s=...) at src/ffi.rs:45
+#2  0xffffffff80001206 in kernel_rust::rust_main (info=info@entry=0xffff80000ff8efd8)
+#3  0xffffffff80001153 in kmain () at kernel/kmain.c:38
+
+Temporary breakpoint 3, 0xffffffff80001153 in kmain () at kernel/kmain.c:38
+38	    if (rust_main(&info) == 0) {
+$1 = 0
+[Inferior 1 (process 1) detached]

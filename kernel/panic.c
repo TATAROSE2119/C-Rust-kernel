@@ -49,8 +49,7 @@ static void dump_backtrace(void) {
     for (int frame = 0; frame < 16; frame++) {
         uintptr_t addr = (uintptr_t)rbp;
 
-        if (addr >= stack_top || stack_top - addr < 2 * sizeof(*rbp) ||
-            addr % sizeof(*rbp) != 0) {
+        if (addr >= stack_top || stack_top - addr < 2 * sizeof(*rbp) || addr % sizeof(*rbp) != 0) {
             break;
         }
         uint64_t next_rbp = rbp[0];
@@ -73,9 +72,9 @@ static void dump_backtrace(void) {
 }
 
 static volatile int in_panic = 0;
-__attribute__((noreturn, noinline)) void
-kpanic_raw(const char *origin, const char *file, size_t file_len, uint32_t line,
-           const char *msg, size_t msg_len) {
+__attribute__((noreturn, noinline)) void kpanic_raw(const char *origin, const char *file,
+                                                    size_t file_len, uint32_t line, const char *msg,
+                                                    size_t msg_len) {
     __asm__ volatile("cli");
     if (in_panic) {
         kputs("\n[nested panic]\n");
@@ -111,7 +110,7 @@ kpanic_raw(const char *origin, const char *file, size_t file_len, uint32_t line,
     }
 }
 
-__attribute__((noreturn, noinline)) void
-kpanic_c(const char *file, uint32_t line, const char *msg) {
+__attribute__((noreturn, noinline)) void kpanic_c(const char *file, uint32_t line,
+                                                  const char *msg) {
     kpanic_raw("C", file, cstr_len(file), line, msg, cstr_len(msg));
 }

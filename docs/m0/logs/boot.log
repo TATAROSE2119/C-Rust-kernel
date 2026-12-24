@@ -1,0 +1,6 @@
+python3 scripts/test_m0.py "qemu-system-x86_64" "build/kernel.iso"
+[INFO] BOOT C
+[INFO] BOOT RUST
+[INFO] FFI OK
+
+[M0 TEST] PASS: captured all markers in order.

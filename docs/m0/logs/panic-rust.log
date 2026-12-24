@@ -1,0 +1,22 @@
+[INFO] BOOT C
+[INFO] BOOT RUST
+
+=== KERNEL PANIC [Rust] ===
+ Location: src/lib.rs:52
+Reason:  M0.6 test panic from Rust
+Backtrace (return address - 1):
+ #0 0xffffffff8000162d
+ #1 0xffffffff800015ef
+ #2 0xffffffff800016ab
+ #3 0xffffffff8000160b
+ #4 0xffffffff80001678
+ #5 0xffffffff800011d2
+System halted.
+
+llvm-addr2line -Cfpe build/panic-rust/kernel.elf 0xffffffff8000162d 0xffffffff800015ef 0xffffffff800016ab 0xffffffff8000160b 0xffffffff80001678 0xffffffff800011d2
+kernel_rust::ffi::panic_abort at rust/src/ffi.rs:52
+__rustc::rust_begin_unwind at rust/src/lib.rs:46
+core::panicking::panic_fmt at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/panicking.rs:80
+kernel_rust::rust_trigger_test_panic at rust/src/lib.rs:52
+rust_main at rust/src/lib.rs:30
+kmain at kernel/kmain.c:38

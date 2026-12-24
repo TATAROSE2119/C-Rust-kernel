@@ -1,0 +1,23 @@
+[BOOT C removed]
+python3 scripts/test_m0.py "qemu-system-x86_64" "build/kernel.iso"
+[INFO] BOOT RUST
+[INFO] FFI OK
+
+[M0 TEST] FAIL: missing or out-of-order markers: ['BOOT C']
+make: *** [Makefile:121: test] Error 1
+
+[BOOT RUST removed]
+python3 scripts/test_m0.py "qemu-system-x86_64" "build/kernel.iso"
+[INFO] BOOT C
+[INFO] FFI OK
+
+[M0 TEST] FAIL: missing or out-of-order markers: ['BOOT RUST']
+make: *** [Makefile:121: test] Error 1
+
+[FFI OK removed]
+python3 scripts/test_m0.py "qemu-system-x86_64" "build/kernel.iso"
+[INFO] BOOT C
+[INFO] BOOT RUST
+
+[M0 TEST] FAIL: missing or out-of-order markers: ['FFI OK']
+make: *** [Makefile:121: test] Error 1

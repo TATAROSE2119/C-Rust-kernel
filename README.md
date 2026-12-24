@@ -4,7 +4,7 @@
 
 [开发指南与 M0–M7 任务清单](https://app.notion.com/p/43955856bea68121bf05c27741662694)
 
-当前处于 M0 脚手架阶段，准备实现 M0.2。下述构建、启动和调试命令为计划接口，Makefile 目标、内核 ELF 和 ISO 尚未实现。
+M0 已通过验收。运行 `make test STAGE=m0` 可从干净构建复测 C → Rust → C 启动流程。详见 [M0 验收记录、启动流程与调试方法](docs/m0/README.md)。
 
 ## 工具链基线
 
@@ -87,16 +87,19 @@ qemu-system-x86_64 \
     -no-shutdown
 ```
 
-## 构建与调试入口（待实现）
+## 构建与调试入口
 
 所有命令均在仓库根目录执行。
 
-| 命令 | 计划行为 |
+| 命令 | 行为 |
 | --- | --- |
 | `make` | 构建 `build/kernel.elf` |
+| `make check-elf` | 用 `llvm-readelf` 查看内核入口、加载段与权限 |
 | `make iso` | 构建内核并生成 `build/kernel.iso` |
-| `make run` | 构建 ISO，并按上述参数启动 QEMU |
+| `make run` | 构建 ISO，启动 QEMU 并将 COM1 输出到终端 |
 | `make debug` | 构建 ISO，在启动参数中追加 `-s -S`，等待 GDB 连接 |
+| `make test STAGE=m0` | 清理 `build/`，重建 ISO，按顺序检查三条串口标记 |
+| `make run PANIC_TEST=c` / `make run PANIC_TEST=rust` | 分别触发 C 或 Rust panic，打印回溯并停机 |
 
 `make debug` 启动后，在另一终端连接 GDB：
 

@@ -7,8 +7,8 @@
 // Set the base revision to 6, this is recommended as this is the latest base
 // revision described by the Limine boot protocol specification. See
 // specification for further info.
-__attribute__((used, section(".limine_requests")))
-volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
+__attribute__((used, section(".limine_requests"))) volatile uint64_t limine_base_revision[] =
+    LIMINE_BASE_REVISION(6);
 
 // // The Limine requests can be placed anywhere, but it is important that the
 // // compiler does not optimise them away, so, usually, they should be made
@@ -23,11 +23,13 @@ volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
 // Finally, define the start and end markers for the Limine requests. These can
 // also be moved anywhere, to any .c file, as seen fit.
 
-__attribute__((used, section(".limine_requests_start")))
-volatile uint64_t limine_requests_start_marker[] = LIMINE_REQUESTS_START_MARKER;
+__attribute__((
+    used, section(".limine_requests_start"))) volatile uint64_t limine_requests_start_marker[] =
+    LIMINE_REQUESTS_START_MARKER;
 
-__attribute__((used, section(".limine_requests_end")))
-volatile uint64_t limine_requests_end_marker[] = LIMINE_REQUESTS_END_MARKER;
+__attribute__((used,
+               section(".limine_requests_end"))) volatile uint64_t limine_requests_end_marker[] =
+    LIMINE_REQUESTS_END_MARKER;
 
 // // Halt and catch fire function.
 // static noreturn void hcf(void) {
@@ -38,14 +40,16 @@ volatile uint64_t limine_requests_end_marker[] = LIMINE_REQUESTS_END_MARKER;
 
 // // Scale an 8-bit colour channel value to the size the framebuffer gives the
 // // channel and move it into place within a pixel.
-// static uint32_t fb_channel(uint8_t value, uint8_t mask_size, uint8_t mask_shift) {
+// static uint32_t fb_channel(uint8_t value, uint8_t mask_size, uint8_t
+// mask_shift) {
 //     uint64_t max = ((uint64_t)1 << mask_size) - 1;
 //     return (uint32_t)((value * max / 255) << mask_shift);
 // }
 
 // // Build a pixel from 8-bit red, green, and blue values following the channel
 // // layout of the framebuffer.
-// static uint32_t fb_pixel(struct limine_framebuffer *fb, uint8_t red, uint8_t green, uint8_t blue) {
+// static uint32_t fb_pixel(struct limine_framebuffer *fb, uint8_t red, uint8_t
+// green, uint8_t blue) {
 //     return fb_channel(red, fb->red_mask_size, fb->red_mask_shift)
 //          | fb_channel(green, fb->green_mask_size, fb->green_mask_shift)
 //          | fb_channel(blue, fb->blue_mask_size, fb->blue_mask_shift);
@@ -66,8 +70,9 @@ volatile uint64_t limine_requests_end_marker[] = LIMINE_REQUESTS_END_MARKER;
 // // The following will be our kernel's entry point. If renaming kmain() to
 // // something else, make sure to change the linker script accordingly.
 // void kmain(void) {
-//     // Ensure the bootloader actually understands our base revision (see spec).
-//     if (LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision) == false) {
+//     // Ensure the bootloader actually understands our base revision (see
+//     spec). if (LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision) == false)
+//     {
 //         hcf();
 //     }
 
@@ -78,12 +83,15 @@ volatile uint64_t limine_requests_end_marker[] = LIMINE_REQUESTS_END_MARKER;
 //     }
 
 //     // Print the pattern to every framebuffer.
-//     for (size_t i = 0; i < framebuffer_request.response->framebuffer_count; i++) {
-//         struct limine_framebuffer *framebuffer = framebuffer_request.response->framebuffers[i];
+//     for (size_t i = 0; i < framebuffer_request.response->framebuffer_count;
+//     i++) {
+//         struct limine_framebuffer *framebuffer =
+//         framebuffer_request.response->framebuffers[i];
 
 //         // Ensure the framebuffer has 32-bit RGB pixels, the only kind we
 //         // handle.
-//         if (framebuffer->memory_model != LIMINE_FRAMEBUFFER_RGB || framebuffer->bpp != 32) {
+//         if (framebuffer->memory_model != LIMINE_FRAMEBUFFER_RGB ||
+//         framebuffer->bpp != 32) {
 //             hcf();
 //         }
 
