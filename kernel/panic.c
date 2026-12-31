@@ -12,7 +12,7 @@ static size_t cstr_len(const char *s) {
     }
     return n;
 }
-static void kput_hex64(uint64_t val) {
+void kput_hex64(uint64_t val) {
     static const char hex[] = "0123456789abcdef";
     kputs("0x");
     for (int shift = 60; shift >= 0; shift -= 4) {
@@ -20,7 +20,7 @@ static void kput_hex64(uint64_t val) {
     }
 }
 
-static void kput_u32(uint32_t val) {
+void kput_u32(uint32_t val) {
     char buf[64];
     int i = 0;
     if (val == 0) {

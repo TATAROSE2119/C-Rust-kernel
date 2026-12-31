@@ -15,6 +15,19 @@ else ifneq ($(PANIC_TEST),)
 $(error PANIC_TEST must be rust or c)
 endif
 
+ifeq ($(FAULT_TEST),pf)
+override BUILD_DIR := $(BUILD_DIR)/fault-pf
+$(BUILD_DIR)/arch/x86_64/idt.o: CFLAGS += -DFAULT_TEST_PF
+else ifeq ($(FAULT_TEST),gp)
+override BUILD_DIR := $(BUILD_DIR)/fault-gp
+$(BUILD_DIR)/arch/x86_64/idt.o: CFLAGS += -DFAULT_TEST_GP
+else ifeq ($(FAULT_TEST),ud)
+override BUILD_DIR := $(BUILD_DIR)/fault-ud
+$(BUILD_DIR)/arch/x86_64/idt.o: CFLAGS += -DFAULT_TEST_UD
+else ifneq ($(FAULT_TEST),)
+$(error FAULT_TEST must be pf, gp, or ud)
+endif
+
 KERNEL    := $(BUILD_DIR)/kernel.elf
 LINKER    := arch/x86_64/linker.ld
 
@@ -51,8 +64,11 @@ SRCS := arch/x86_64/boot/limine_requests.c \
         drivers/serial/serial.c \
         kernel/kmain.c \
         kernel/panic.c \
-        arch/x86_64/gdt.c
-ASM_SRCS := arch/x86_64/gdt_flush.S
+        arch/x86_64/gdt.c \
+        arch/x86_64/idt.c
+
+ASM_SRCS := arch/x86_64/gdt_flush.S \
+            arch/x86_64/idt_stubs.S
 
 OBJS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(SRCS)) \
         $(patsubst %.S,$(BUILD_DIR)/%.o,$(ASM_SRCS))

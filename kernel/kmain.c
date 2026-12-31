@@ -6,7 +6,7 @@
 #include "panic.h"
 #include <kernel/ffi.h>
 #include "gdt.h"
-
+#include "idt.h"
 extern volatile uint64_t limine_base_revision[];
 
 static void hcf(void) {
@@ -29,6 +29,9 @@ void kmain(void) {
     pr_info("BOOT C");
 
     gdt_init();
+    idt_init();
+    idt_selftest();
+    idt_run_fault_test();
 
     const struct boot_info info = {
         .magic = BOOT_INFO_MAGIC,
